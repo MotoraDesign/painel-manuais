@@ -391,7 +391,7 @@ async function brandEditor(m) {
     '<p>Grava direto em <b>' + esc(m.repo) + '/content/brand.js</b>. Só os campos abaixo mudam; o resto do arquivo é preservado. Trocar o HEX de uma cor atualiza essa cor em todo o manual.</p>' +
     '<div class="sec"><h3>Identidade</h3><div class="two">' + inp('name', 'Nome (grafia oficial)', B.name) + inp('fullName', 'Nome completo', B.fullName) + inp('tagline', 'Tagline', B.tagline) + inp('slogan', 'Slogan (*palavra* = destaque)', B.slogan) + '</div></div>' +
     '<div class="sec"><h3>Cores do manual</h3><p>Cores da interface do manual: títulos e menu, destaques, texto e fundo.</p><div class="two">' +
-    [['primary', 'Primária (títulos, menu)'], ['accent', 'Acento (rótulos, destaques)'], ['ink', 'Texto'], ['paper', 'Fundo']].map(([k, l]) => '<label>' + l + '<span style="display:flex; gap:8px"><input type="color" data-ui-pick="' + k + '" value="' + (isHex(U[k]) ? U[k].toLowerCase() : '#000000') + '" style="width:46px; height:42px; padding:2px; border-radius:10px; border:1px solid var(--line); background:var(--bg)"><input type="text" data-ui="' + k + '" value="' + esc(U[k]) + '" style="flex:1"></span></label>').join('') + '</div></div>' +
+    [['primary', 'Primária (títulos, menu)'], ['accent', 'Acento (rótulos, destaques)'], ['ink', 'Texto'], ['paper', 'Fundo'], ['line', 'Contornos de boxes e tabelas (vazio = automático)']].map(([k, l]) => '<label>' + l + '<span style="display:flex; gap:8px"><input type="color" data-ui-pick="' + k + '" value="' + (isHex(U[k]) ? U[k].toLowerCase() : '#000000') + '" style="width:46px; height:42px; padding:2px; border-radius:10px; border:1px solid var(--line); background:var(--bg)"><input type="text" data-ui="' + k + '" value="' + esc(U[k]) + '" style="flex:1"></span></label>').join('') + '</div></div>' +
     colorList('principais', 'Cores principais', C.principais) +
     colorList('secundarias', 'Cores secundárias', C.secundarias) +
     colorList('neutras', 'Cores neutras (inclua preto e branco)', C.neutras) +
@@ -442,6 +442,11 @@ async function brandEditor(m) {
     try {
       ['name', 'fullName', 'tagline', 'slogan'].forEach((k) => put([k], val(k)));
       ['primary', 'accent', 'ink', 'paper'].forEach((k) => { const v = q('[data-ui="' + k + '"]').value.trim().toUpperCase(); if (isHex(v)) put(['ui', k], v); });
+      { /* contorno: opcional; manuais antigos não têm o campo, então ele é criado dentro de ui */
+        const v = q('[data-ui="line"]').value.trim().toUpperCase();
+        if (spanOf(s, ['ui', 'line'])) put(['ui', 'line'], isHex(v) ? v : '');
+        else if (isHex(v)) { const ps = spanOf(s, ['ui', 'paper']); const eol = s.indexOf('\n', ps[1]); s = s.slice(0, eol) + "\n    line: '" + v + "'," + s.slice(eol); }
+      }
       swaps.forEach(([o, n]) => { s = s.replace(new RegExp(o, 'gi'), n); });
       Object.entries(lists).forEach(([k, arr]) => put(['colors', k], arr));
       ['display', 'text', 'sub'].forEach((k) => {
