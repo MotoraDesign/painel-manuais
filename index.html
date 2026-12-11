@@ -372,7 +372,7 @@ const fontBox = (k, title, f, optional) => '<div class="sec" data-font="' + k + 
   '<label>Pesos usados (separados por vírgula)<input type="text" data-k="weights" value="' + esc(f && (f.weights || []).join(', ')) + '" placeholder="400, 700"></label>' +
   '<label>Papel<input type="text" data-k="role" value="' + esc(f && f.role) + '"></label>' +
   '<label>Licença (arquivo em assets/fonts ou link)<input type="text" data-k="license" value="' + esc(f && f.license) + '"></label></div>' +
-  '<label class="chk"><input type="checkbox" data-k="web"' + (f && f.files && f.files.length ? ' checked' : '') + '> Subi os arquivos web em assets/fonts (' + FDIR[k] + '-PESO.woff2)</label></div>';
+  '<label class="chk"><input type="checkbox" data-k="web"' + (f && f.files && f.files.length ? ' checked' : '') + '> Subi os arquivos web em assets/fonts (' + FDIR[k] + '-PESO.woff2 ou .ttf)</label></div>';
 
 async function brandEditor(m) {
   const wrap = modal('<h2>Dados da marca</h2><p>Carregando brand.js…</p>');
@@ -466,7 +466,8 @@ async function brandEditor(m) {
         }
         const weights = g('weights').value.split(',').map((x) => parseInt(x, 10)).filter((x) => x > 0);
         const f = Object.assign({}, F[k] || {}, { family: g('family').value.trim(), role: g('role').value.trim(), license: g('license').value.trim(), weights,
-          files: g('web').checked ? weights.map((w) => ({ src: 'assets/fonts/' + FDIR[k] + '-' + w + '.woff2', weight: w, style: 'normal' })) : [] });
+          /* mantém os arquivos que já existem (ex.: .ttf); só cria caminho novo (.woff2) para peso novo */
+          files: g('web').checked ? weights.map((w) => ((F[k] && F[k].files) || []).find((x) => +x.weight === w) || { src: 'assets/fonts/' + FDIR[k] + '-' + w + '.woff2', weight: w, style: 'normal' }) : [] });
         if (!f.download) f.download = 'assets/fonts/fonte-' + FDIR[k] + '.zip';
         if (!f.fallback) f.fallback = 'system-ui, sans-serif';
         if (sp) put(['fonts', k], f);
