@@ -469,7 +469,8 @@ async function brandEditor(m) {
         const f = Object.assign({}, F[k] || {}, { family: g('family').value.trim(), role: g('role').value.trim(), license: g('license').value.trim(), weights,
           /* mantém os arquivos que já existem (ex.: .ttf); só cria caminho novo (.woff2) para peso novo */
           files: g('web').checked ? weights.map((w) => ((F[k] && F[k].files) || []).find((x) => +x.weight === w) || { src: 'assets/fonts/' + FDIR[k] + '-' + w + '.woff2', weight: w, style: 'normal' }) : [] });
-        if (!f.download) f.download = 'assets/fonts/fonte-' + FDIR[k] + '.zip';
+        /* sem download: a fonte não é baixável pelo manual (ex.: Adobe Fonts) e os botões somem */
+        if (f.download === undefined && !(F[k])) f.download = 'assets/fonts/fonte-' + FDIR[k] + '.zip';
         if (!f.fallback) f.fallback = 'system-ui, sans-serif';
         if (sp) put(['fonts', k], f);
         else { const cs = spanOf(s, ['fonts', 'cssLinks']); const ls = s.lastIndexOf('\n', cs[2]) + 1; s = s.slice(0, ls) + '    ' + k + ': ' + lit(f) + ',\n' + s.slice(ls); }
