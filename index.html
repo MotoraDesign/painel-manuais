@@ -403,6 +403,19 @@ async function brandEditor(m) {
     '<div class="sec"><h3>Assinaturas</h3><p>Marque as versões que a marca tem e o tamanho mínimo de cada uma. A primeira marcada aparece em destaque.</p>' +
     '<div class="sigrow chead"><span></span><span>Versão</span><span>Mín. impresso (mm)</span><span>Mín. digital (px)</span></div>' +
     SIGS.map(([id, l]) => '<div class="sigrow" data-sig="' + id + '"><input type="checkbox" data-k="on"' + (sigOn[id] ? ' checked' : '') + '><span>' + l + '</span><input type="number" min="0" data-k="minPrint" value="' + esc(sigOn[id] && sigOn[id].minPrint) + '"><input type="number" min="0" data-k="minDigital" value="' + esc(sigOn[id] && sigOn[id].minDigital) + '"></div>').join('') + '</div>' +
+    (function () { /* grid para layouts: estrutura que o manual usa para desenhar o grid de cada formato */
+      const E = Object.assign({ tipo: 'colunas', colunas: 12, margem: 1, margemDentro: false, calha: 0, modulo: 1 }, (B.grid || {}).estrutura || {});
+      const sel = (n, l, opts, v) => '<label>' + l + '<select name="' + n + '" style="background:var(--bg); border:1px solid var(--line); color:var(--ink); border-radius:12px; padding:11px 14px; font:inherit">' + opts.map(([ov, ol]) => '<option value="' + ov + '"' + (String(v) === String(ov) ? ' selected' : '') + '>' + esc(ol) + '</option>').join('') + '</select></label>';
+      const FR = [['0.25', '¼ de coluna'], ['0.5', '½ coluna'], ['1', '1 coluna'], ['1.5', '1½ coluna'], ['2', '2 colunas']];
+      return '<div class="sec"><h3>Grid para layouts</h3><p>O manual desenha o grid de cada formato com estes números. A margem e a calha são medidas na coluna do formato quadrado (1080 px) e ficam iguais em todos os formatos.</p><div class="two">' +
+        sel('gTipo', 'Tipo de grid', [['colunas', 'Colunas'], ['modular', 'Modular (colunas e linhas formam módulos)']], E.tipo) +
+        '<label>Número de colunas<input type="number" min="1" max="24" name="gColunas" value="' + esc(E.colunas) + '"></label>' +
+        sel('gMargem', 'Margem', FR, E.margem) +
+        sel('gDentro', 'Posição da margem', [['false', 'Fora das colunas (colunas dentro da margem)'], ['true', 'Dentro das colunas (colunas de ponta a ponta)']], E.margemDentro) +
+        sel('gCalha', 'Calha entre colunas', [['0', 'Sem calha']].concat(FR), E.calha) +
+        sel('gModulo', 'Proporção do módulo (só modular)', [['1', 'Quadrado'], ['0.75', 'Mais largo (4:3)'], ['1.25', 'Mais alto (4:5)']], E.modulo) +
+        '</div></div>';
+    })() +
     '<div class="sec"><h3>Créditos</h3><div class="two">' + inp('agencyDate', 'Data do manual', A.date, 'mês/ano') + inp('contacts', 'Contatos (separados por vírgula)', (A.contacts || []).join(', ')) + '</div></div>' +
     '<p class="msg"></p>' +
     '<div class="foot" style="position:sticky; bottom:-28px; background:var(--raised); padding:14px 0 4px"><button class="btn" type="button" data-close>Cancelar</button><button class="btn pri" type="button" data-save>Salvar no GitHub</button></div></div>';
@@ -476,6 +489,7 @@ async function brandEditor(m) {
         else { const cs = spanOf(s, ['fonts', 'cssLinks']); const ls = s.lastIndexOf('\n', cs[2]) + 1; s = s.slice(0, ls) + '    ' + k + ': ' + lit(f) + ',\n' + s.slice(ls); }
       });
       put(['fonts', 'cssLinks'], val('cssLink') ? [val('cssLink')] : []);
+      if (spanOf(s, ['grid', 'estrutura'])) put(['grid', 'estrutura'], { tipo: val('gTipo'), colunas: Math.max(1, parseInt(val('gColunas'), 10) || 12), margem: +val('gMargem'), margemDentro: val('gDentro') === 'true', calha: +val('gCalha'), modulo: +val('gModulo') });
       put(['signatures'], sigs);
       put(['agency', 'date'], val('agencyDate'));
       put(['agency', 'contacts'], val('contacts').split(',').map((x) => x.trim()).filter(Boolean));
